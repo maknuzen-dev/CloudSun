@@ -1,0 +1,27 @@
+{
+  "name": "Clima Zitácuaro",
+  "short_name": "Clima",
+  "description": "Clima en tiempo real para Zitácuaro, Michoacán — datos Open-Meteo",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#E3F2FD",
+  "theme_color": "#1565C0",
+  "lang": "es-MX",
+  "categories": ["weather", "utilities"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect fill='%231565C0' width='512' height='512' rx='96'/%3E%3Ctext x='256' y='320' font-size='220' text-anchor='middle' fill='white'%3E%E2%98%80%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect fill='%231565C0' width='512' height='512' rx='96'/%3E%3Ctext x='256' y='320' font-size='220' text-anchor='middle' fill='white'%3E%E2%98%80%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

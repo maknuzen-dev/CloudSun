@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1565C0" />
+  <meta name="description" content="Clima en tiempo real para Zitácuaro, Michoacán" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Clima Zitácuaro" />
+  <title>Clima Zitácuaro</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%231565C0' width='100' height='100' rx='20'/%3E%3Ctext x='50' y='62' font-size='48' text-anchor='middle' fill='white'%3E☀%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sky: { app: '#E3F2FD', card: '#FFFFFF' },
+            brand: { primary: '#1565C0', accent: '#FBC02D' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      -webkit-tap-highlight-color: transparent;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    .glass-card {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-sky-100 via-sky-app to-blue-50 text-slate-800 antialiased">
+
+  <div id="loading" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-sky-app">
+    <div class="h-12 w-12 animate-spin rounded-full border-4 border-brand-primary border-t-transparent"></div>
+    <p class="mt-4 text-sm font-medium text-slate-600">Cargando clima de Zitácuaro…</p>
+  </div>
+
+  <div id="error" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center bg-sky-app px-6 text-center">
+    <p class="text-lg font-semibold text-red-600">No se pudo cargar el clima</p>
+    <p id="error-message" class="mt-2 text-sm text-slate-600"></p>
+    <button id="retry-btn" type="button" class="mt-6 rounded-xl bg-brand-primary px-6 py-3 text-sm font-semibold text-white shadow-lg active:scale-95">
+      Reintentar
+    </button>
+  </div>
+
+  <main id="app" class="hidden mx-auto max-w-md pb-8">
+    <!-- Header -->
+    <header class="relative overflow-hidden rounded-b-3xl bg-gradient-to-br from-blue-600 to-blue-800 px-6 pb-8 pt-12 text-white shadow-xl">
+      <div class="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10"></div>
+      <div class="absolute -bottom-4 -left-4 h-24 w-24 rounded-full bg-white/10"></div>
+      <div class="relative">
+        <p class="text-sm font-medium text-blue-100">Clima en vivo</p>
+        <h1 class="mt-1 text-3xl font-bold tracking-tight">Zitácuaro</h1>
+        <p class="text-blue-100">Michoacán, México</p>
+        <p id="datetime" class="mt-3 text-sm text-blue-200"></p>
+        <p id="weather-desc" class="mt-4 text-lg font-semibold text-brand-accent"></p>
+        <button id="refresh-btn" type="button" aria-label="Actualizar clima"
+          class="mt-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/20 active:bg-white/30">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Tarjetas principales: temperatura y humedad -->
+    <section class="-mt-6 grid grid-cols-2 gap-4 px-4">
+      <article class="glass-card rounded-2xl bg-white p-5 shadow-lg ring-1 ring-blue-100">
+        <div class="flex items-center gap-2 text-brand-primary">
+          <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Temperatura</span>
+        </div>
+        <p id="temp" class="mt-2 text-4xl font-bold text-slate-900">—°</p>
+      </article>
+      <article class="glass-card rounded-2xl bg-white p-5 shadow-lg ring-1 ring-cyan-100">
+        <div class="flex items-center gap-2 text-cyan-600">
+          <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Humedad</span>
+        </div>
+        <p id="humidity" class="mt-2 text-4xl font-bold text-slate-900">—%</p>
+      </article>
+    </section>
+
+    <!-- Viento y sensación (énfasis como en Android) -->
+    <section class="mt-4 grid grid-cols-2 gap-4 px-4">
+      <article class="rounded-2xl bg-white/90 p-4 shadow-md ring-1 ring-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-brand-primary">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500">Viento</p>
+            <p id="wind" class="text-xl font-bold">— km/h</p>
+          </div>
+        </div>
+      </article>
+      <article class="rounded-2xl bg-white/90 p-4 shadow-md ring-1 ring-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.344 5.657z" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500">Sensación térmica</p>
+            <p id="feels-like" class="text-xl font-bold">—°</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Banner: permiso de notificaciones -->
+    <div id="notif-banner" class="mx-4 mt-5 hidden rounded-2xl bg-[#1565C0] p-4 text-white shadow-lg">
+      <p class="text-sm font-medium leading-snug">
+        Activa las alertas para recibir avisos cuando el clima no sea favorable en tus actividades o vulnerabilidades fijadas.
+      </p>
+      <div class="mt-3 flex gap-2">
+        <button type="button" id="enable-notif-btn"
+          class="flex-1 rounded-xl bg-white py-2.5 text-sm font-semibold text-[#1565C0] active:scale-[0.98]">
+          Activar alertas
+        </button>
+        <button type="button" id="dismiss-notif-banner"
+          class="rounded-xl px-3 py-2.5 text-sm text-blue-100 active:bg-white/10">
+          Ahora no
+        </button>
+      </div>
+    </div>
+
+    <!-- Navegación por secciones (como en Android) -->
+    <nav class="mt-6 space-y-2.5 px-4">
+      <button type="button" data-tab="forecast"
+        class="tab-btn w-full rounded-xl bg-[#FBC02D] py-3.5 text-sm font-semibold text-[#212121] shadow-md active:scale-[0.98]">
+        Pronóstico (5 días)
+      </button>
+      <button type="button" data-tab="activities"
+        class="tab-btn w-full rounded-xl bg-[#1E88E5] py-3.5 text-sm font-semibold text-white shadow-md active:scale-[0.98]">
+        Actividades físicas
+      </button>
+      <button type="button" data-tab="vulnerabilities"
+        class="tab-btn w-full rounded-xl bg-[#8E24AA] py-3.5 text-sm font-semibold text-white shadow-md active:scale-[0.98]">
+        Vulnerabilidades
+      </button>
+    </nav>
+
+    <!-- Panel: datos actuales + más datos -->
+    <div id="panel-current">
+      <section class="mt-6 px-4">
+        <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Más datos</h2>
+        <div id="details-grid" class="grid grid-cols-2 gap-3"></div>
+      </section>
+    </div>
+
+    <!-- Panel: pronóstico -->
+    <section id="panel-forecast" class="mt-6 hidden px-4">
+      <div id="forecast" class="space-y-2 rounded-2xl bg-white p-4 shadow-md ring-1 ring-slate-100"></div>
+    </section>
+
+    <!-- Panel: actividades -->
+    <section id="panel-activities" class="mt-6 hidden px-4">
+      <div id="activities-list" class="space-y-2"></div>
+    </section>
+
+    <!-- Panel: vulnerabilidades -->
+    <section id="panel-vulnerabilities" class="mt-6 hidden px-4">
+      <p class="mb-3 text-sm text-slate-600">
+        Personaliza tu propósito según tus necesidades de salud
+      </p>
+      <div id="vulnerabilities-list" class="space-y-2"></div>
+    </section>
+
+    <!-- Panel: idoneidad por pronóstico -->
+    <section id="panel-suitability" class="mt-6 hidden px-4">
+      <div id="suitability-content" class="rounded-2xl bg-white p-4 shadow-md ring-1 ring-slate-100"></div>
+      <button type="button" id="suitability-back"
+        class="mt-4 w-full rounded-xl border border-slate-200 bg-white py-3 text-sm font-medium text-slate-700 active:bg-slate-50">
+        ← Volver
+      </button>
+    </section>
+
+    <p class="mt-8 text-center text-xs text-slate-400">
+      Datos por <a href="https://open-meteo.com/" class="underline" target="_blank" rel="noopener">Open-Meteo</a>
+    </p>
+  </main>
+
+  <script src="alerts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
